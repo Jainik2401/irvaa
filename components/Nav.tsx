@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { authLinks, mainNav } from "@/lib/site-config";
 import Logo from "./Logo";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -14,6 +15,7 @@ export default function Nav() {
       <Link href="/" aria-label="IRVAA home" onClick={() => setOpen(false)}>
         <Logo />
       </Link>
+      <ThemeToggle />
       <button className="menu-btn" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>
         {open ? "Close" : "Menu"}
       </button>

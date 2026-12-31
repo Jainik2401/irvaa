@@ -32,6 +32,8 @@ export default function NeuralSky() {
 
     function frame() {
       ctx.clearRect(0, 0, W, H);
+      const light = document.documentElement.dataset.theme === "light";
+      const [link, hover, neuron] = light ? ["47,98,224", "2,132,199", "60,90,190"] : ["90,170,255", "80,240,255", "140,200,255"];
       const lift = still ? 0 : window.scrollY;
       // Deeper neurons move less when scrolling, which gives the field depth.
       const at = nodes.map((n) => {
@@ -48,20 +50,20 @@ export default function NeuralSky() {
           const b = at[j]!;
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d > 130) continue;
-          ctx.strokeStyle = `rgba(90,170,255,${(1 - d / 130) * 0.22})`;
+          ctx.strokeStyle = `rgba(${link},${(1 - d / 130) * 0.22})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
           if (!still && pulses.length < 26 && Math.random() < 0.0004) pulses.push({ a: i, b: j, t: 0 });
         }
         const m = Math.hypot(a.x - mouse.x, a.y - mouse.y);
         if (m < 190) {
-          ctx.strokeStyle = `rgba(80,240,255,${(1 - m / 190) * 0.6})`;
+          ctx.strokeStyle = `rgba(${hover},${(1 - m / 190) * 0.6})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
         }
-        ctx.fillStyle = `rgba(140,200,255,${a.z * 0.7})`;
+        ctx.fillStyle = `rgba(${neuron},${a.z * 0.7})`;
         ctx.beginPath(); ctx.arc(a.x, a.y, a.z * 1.8, 0, Math.PI * 2); ctx.fill();
       }
       pulses = pulses.filter((p) => (p.t += 0.018) < 1);
-      ctx.fillStyle = "#5ff3ff";
+      ctx.fillStyle = light ? "#0284c7" : "#5ff3ff";
       pulses.forEach((p) => {
         const a = at[p.a]!, b = at[p.b]!;
         if (Math.hypot(a.x - b.x, a.y - b.y) > 200) return; // wrapped around the screen
@@ -72,12 +74,15 @@ export default function NeuralSky() {
 
     const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
     window.addEventListener("resize", resize);
+    const retheme = () => { if (still) frame(); };
+    window.addEventListener("themechange", retheme);
     window.addEventListener("pointermove", move);
     resize();
     if (!still) raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("themechange", retheme);
       window.removeEventListener("pointermove", move);
     };
   }, []);

@@ -16,11 +16,17 @@ export const metadata: Metadata = {
   applicationName: siteConfig.name,
 };
 
-export const viewport: Viewport = { themeColor: "#040a1c", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
+
+// White is the default. A saved choice is applied before the page paints, so it never flashes.
+const themeScript = `try{var t=localStorage.getItem("theme")}catch(e){}if(t==="dark")document.documentElement.dataset.theme=t`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className={font.className}>
         <a className="skip" href="#main">Skip to content</a>
         <NeuralSky />

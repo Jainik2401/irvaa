@@ -13,9 +13,9 @@ function Art({ label, children, view = "0 0 440 360" }: { label: string; childre
       <svg viewBox={view} role="img" aria-label={label}>
         <defs>
           <linearGradient id="ai" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="440" y2="360">
-            <stop offset="0" stopColor="#5ff3ff" />
-            <stop offset=".55" stopColor="#4f8dff" />
-            <stop offset="1" stopColor="#c08bff" />
+            <stop offset="0" style={{ stopColor: "var(--g1)" }} />
+            <stop offset=".55" style={{ stopColor: "var(--g2)" }} />
+            <stop offset="1" style={{ stopColor: "var(--g3)" }} />
           </linearGradient>
         </defs>
         {children}

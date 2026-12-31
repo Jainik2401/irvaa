@@ -11,6 +11,11 @@ const sq = (v: number, p: number) => Math.sign(v) * Math.abs(v) ** p;
 // Head outline as [height, half width, half depth].
 const skull: P[] = [[0.92, 0.2, 0.18], [0.82, 0.52, 0.46], [0.62, 0.72, 0.62], [0.32, 0.82, 0.7], [0, 0.84, 0.72], [-0.32, 0.78, 0.68], [-0.6, 0.62, 0.55], [-0.76, 0.36, 0.32]];
 const ring = ([y, w, d]: P) => loop(44, (a) => [sq(Math.cos(a), 0.7) * w, y, sq(Math.sin(a), 0.7) * d]);
+/** Darker stand-ins for the neon colours, used on the light theme. */
+const LIGHT: Record<string, string> = {
+  "#4f9dff": "#2563d9", "#2f6fe0": "#1e4bb8", "#3f7dff": "#2f62e0", "#5ff3ff": "#0284c7", "#8ffcff": "#0369a1",
+  "#b69bff": "#6d45d9", "#ff8ad8": "#d6338f", "#ffffff": "#0b1533", "#081633": "#ffffff", "#4fd8ff": "#2f62e0", "#d8f4ff": "#0b1533",
+};
 /** Depth of the face surface, so features sit just in front of it. */
 const front = (x: number) => 0.74 - 0.2 * (x / 0.8) ** 2;
 const face = (pts: [number, number][]): P[] => pts.map(([x, y]) => [x, y, front(x)]);
@@ -27,6 +32,8 @@ export default function AiHead() {
     let yaw = 0, pitch = 0, wantYaw = 0, wantPitch = 0;
     let sparks: { x: number; y: number; vx: number; vy: number; life: number }[] = [];
     let cy = 1, sy = 0, cx = 1, sx = 0;
+    let light = false;
+    const tone = (c: string) => (light ? LIGHT[c] ?? c : c);
 
     const project = ([x, y, z]: P) => {
       const x1 = x * cy + z * sy, z1 = z * cy - x * sy;
@@ -40,7 +47,7 @@ export default function AiHead() {
       const q = pts.map(project);
       for (const [w, o] of [[width * 4, 0.1], [width, 1]] as const) {
         ctx.lineWidth = w;
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = tone(color);
         for (let i = 1; i < q.length; i++) {
           const a = q[i - 1]!, b = q[i]!;
           ctx.globalAlpha = o * strength * Math.max(0.12, Math.min(1, 0.55 + (a.z + b.z) * 0.45));
@@ -51,7 +58,7 @@ export default function AiHead() {
     function dot(p: P, r: number, color: string) {
       const q = project(p);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = color;
+      ctx.fillStyle = tone(color);
       ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, TAU); ctx.fill();
     }
 
@@ -67,11 +74,11 @@ export default function AiHead() {
         ctx.font = `600 ${W < 500 ? 10 : 12}px ${getComputedStyle(document.body).fontFamily}`;
         const w = ctx.measureText(m.name).width + 18;
         ctx.globalAlpha = half === "front" ? 1 : 0.45;
-        ctx.fillStyle = "#081633";
-        ctx.strokeStyle = "#4fd8ff";
+        ctx.fillStyle = tone("#081633");
+        ctx.strokeStyle = tone("#4fd8ff");
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.roundRect(q.x - w / 2, q.y - 12, w, 24, 12); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#d8f4ff";
+        ctx.fillStyle = tone("#d8f4ff");
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(m.name, q.x, q.y + 1);
@@ -80,6 +87,7 @@ export default function AiHead() {
 
     function draw(ms: number) {
       const t = still ? 0 : ms / 1000;
+      light = document.documentElement.dataset.theme === "light";
       yaw += (wantYaw + (still ? 0.35 : Math.sin(t * 0.6) * 0.22) - yaw) * (still ? 1 : 0.06);
       pitch += (wantPitch - pitch) * (still ? 1 : 0.06);
       cy = Math.cos(yaw); sy = Math.sin(yaw); cx = Math.cos(pitch); sx = Math.sin(pitch);
@@ -147,7 +155,7 @@ export default function AiHead() {
       sparks.forEach((s) => {
         s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.life -= 0.018;
         ctx.globalAlpha = Math.max(0, s.life);
-        ctx.strokeStyle = "#8ffcff";
+        ctx.strokeStyle = tone("#8ffcff");
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 4, s.y - s.vy * 4); ctx.stroke();
       });
@@ -185,6 +193,8 @@ export default function AiHead() {
     const seen = new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; });
     seen.observe(canvas);
     window.addEventListener("resize", resize);
+    const retheme = () => { if (still) draw(0); };
+    window.addEventListener("themechange", retheme);
     window.addEventListener("pointermove", move);
     canvas.addEventListener("pointerdown", burst);
     resize();
@@ -193,6 +203,7 @@ export default function AiHead() {
       cancelAnimationFrame(raf);
       seen.disconnect();
       window.removeEventListener("resize", resize);
+      window.removeEventListener("themechange", retheme);
       window.removeEventListener("pointermove", move);
       canvas.removeEventListener("pointerdown", burst);
     };
