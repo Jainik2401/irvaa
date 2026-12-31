@@ -1,10 +1,11 @@
 /**
  * Minimal JSON client for the IRVAA backend.
  *
- * Requests go to same-origin `/api/*` paths; `next.config.ts` rewrites them to
- * `API_BASE_URL`, so the browser never needs CORS and the backend URL stays
- * out of the client bundle.
+ * The site is a static export, so the browser calls the backend directly and
+ * the backend must allow the site's origin (CORS). The address is fixed at build time.
  */
+
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || "https://api.irvaa.in").replace(/\/+$/, "");
 
 export type FieldErrorMap = Record<string, string>;
 
@@ -65,7 +66,7 @@ type RequestOptions = Omit<RequestInit, "body"> & { body?: unknown };
 export async function apiRequest<T>(path: string, { body, headers, ...init }: RequestOptions = {}): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(path, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers: { Accept: "application/json", ...(body !== undefined && { "Content-Type": "application/json" }), ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),

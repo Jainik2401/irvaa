@@ -7,7 +7,7 @@ import Logo from "./Logo";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
 
   return (
     <header className="nav">
