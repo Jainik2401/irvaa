@@ -12,8 +12,8 @@ const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR",
 
 export default function PricingPage() {
   return (
-    <section data-shape="bulb" data-x="0.5" data-alpha="0.14">
-      <div className="full">
+    <section>
+      <div className="full center">
         <Heading as="h1" eyebrow="Pricing">Simple plans that <em>grow with you</em></Heading>
         <ul className="cards">
           {pricingPlans.map((plan) => (

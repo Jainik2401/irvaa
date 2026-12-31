@@ -12,6 +12,18 @@ export function Heading({ eyebrow, children, as: Tag = "h2" }: { eyebrow?: strin
   );
 }
 
+/** Text on one side, illustration on the other. */
+export function Duo({ children, art, flip, id }: { children: ReactNode; art: ReactNode; flip?: boolean; id?: string }) {
+  return (
+    <section id={id}>
+      <div className={`duo${flip ? " flip" : ""}`}>
+        <div>{children}</div>
+        {art}
+      </div>
+    </section>
+  );
+}
+
 type Card = { icon?: LucideIcon; tag?: string; title: string; description: string };
 
 export function Cards({ items }: { items: Card[] }) {
@@ -19,10 +31,10 @@ export function Cards({ items }: { items: Card[] }) {
     <div className="cards">
       {items.map(({ icon: Icon, tag, title, description }) => (
         <article key={title} className="panel card reveal">
-          {Icon && <Icon className="card-icon" aria-hidden="true" />}
+          {Icon && <span className="card-icon"><Icon aria-hidden="true" /></span>}
           <h3>{title}</h3>
           <p>{description}</p>
-          {tag && <span>{tag}</span>}
+          {tag && <small>{tag}</small>}
         </article>
       ))}
     </div>
@@ -33,13 +45,13 @@ type Action = { label: string; href: string };
 
 export function Cta({ title, description, primary, secondary }: { title: string; description: string; primary: Action; secondary?: Action }) {
   return (
-    <section className="short" data-shape="bulb" data-x="0.5" data-alpha="0.14">
-      <div className="full center">
-        <h2 className="reveal">{title}</h2>
-        <p className="lead reveal">{description}</p>
-        <div className="actions reveal">
+    <section>
+      <div className="full cta reveal">
+        <h2>{title}</h2>
+        <p className="lead">{description}</p>
+        <div className="actions">
           <Link className="btn primary magnetic" href={primary.href}>{primary.label} →</Link>
-          {secondary && <Link className="btn" href={secondary.href}>{secondary.label}</Link>}
+          {secondary && <Link className="btn magnetic" href={secondary.href}>{secondary.label}</Link>}
         </div>
       </div>
     </section>

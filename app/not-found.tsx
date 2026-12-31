@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <section data-shape="network" data-x="0.75">
-      <div className="col">
+    <section>
+      <div className="full center">
         <p className="number" aria-hidden="true">404</p>
         <h1>This page wandered off</h1>
         <p className="lead">The page you&apos;re looking for doesn&apos;t exist or has moved.</p>

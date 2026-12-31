@@ -2,13 +2,14 @@
 import { useState } from "react";
 import { voiceEngine, voiceScenarios, type VoiceScenario } from "@/lib/content/voice";
 
-/** Scripted voice demo. Each command makes the 3D scene "think" and types out a sample answer. */
+/** Scripted voice demo. Each command makes the robot talk and types out a sample answer. */
 export default function VoiceEngine() {
   const [run, setRun] = useState<{ id: number; scenario: VoiceScenario } | null>(null);
 
   function ask(scenario: VoiceScenario) {
     setRun({ id: Date.now(), scenario }); // a new id restarts the animation
-    window.dispatchEvent(new Event("think"));
+    document.documentElement.classList.add("talking");
+    window.setTimeout(() => document.documentElement.classList.remove("talking"), 4000);
   }
 
   return (

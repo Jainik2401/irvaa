@@ -36,7 +36,7 @@ function Block({ block }: { block: LegalBlock }) {
 export default function LegalPage({ document }: { document: LegalDocument }) {
   const [lead, highlight] = document.title;
   return (
-    <section data-shape="network" data-x="0.5" data-alpha="0.06">
+    <section>
       <div className="doc">
         <Heading as="h1" eyebrow={document.badge}>{lead} <em>{highlight}</em></Heading>
         <p className="lead reveal">{document.description}</p>

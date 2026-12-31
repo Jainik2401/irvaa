@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { VoiceRobot } from "@/components/art/illustrations";
 import { Cta, Heading } from "@/components/ui";
 import { faqCta, faqPage, faqs } from "@/lib/content/faq";
 
@@ -7,8 +8,9 @@ export const metadata: Metadata = { title: "FAQ", description: faqPage.descripti
 export default function FaqPage() {
   return (
     <>
-      <section data-shape="network" data-x="0.79">
-        <div className="col wide">
+      <section>
+        <div className="duo top">
+          <div>
           <Heading as="h1" eyebrow={faqPage.eyebrow}>Frequently Asked <em>Questions</em></Heading>
           <p className="lead reveal">{faqPage.description}</p>
           <div className="stack">
@@ -19,6 +21,8 @@ export default function FaqPage() {
               </details>
             ))}
           </div>
+          </div>
+          <div className="sticky"><VoiceRobot /></div>
         </div>
       </section>
       <Cta {...faqCta} />
